@@ -151,13 +151,6 @@ The application handles the following error scenarios:
 - pylint 2.17.5+
 - pytest 7.4.0+
 
-## Author
-
-[Your Name]
-
-## License
-
-MIT License
 
 ## Acknowledgments
 
