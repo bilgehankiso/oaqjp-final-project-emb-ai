@@ -5,7 +5,8 @@ emotion scores plus the dominant emotion.
 
 ## Overview
 
-Emotion Detector is a Python-based web application that analyzes text input to detect and classify emotions. It uses IBM Watson NLP library to identify five key emotions:
+The Flask application forwards submitted text to a hosted IBM Watson NLP endpoint, then returns the five emotion
+scores and the dominant emotion reported by that service:
 - **Anger**
 - **Disgust**
 - **Fear**
@@ -14,8 +15,8 @@ Emotion Detector is a Python-based web application that analyzes text input to d
 
 ## Features
 
-- **Emotion Detection**: Analyzes text and returns emotion scores
-- **Dominant Emotion**: Identifies the most prominent emotion in text
+- **Emotion Detection**: Forwards text to the configured Watson endpoint and returns its emotion scores.
+- **Dominant Emotion**: Includes the highest-scoring emotion in the response.
 - **HTTP endpoint**: `GET /emotionDetector?textToAnalyze=...`
 - **Error Handling**: Empty input is rejected; service/transport failures depend on the external endpoint.
 - **Unit Tests**: Tests cover emotion labels, empty input, response shape, and score ranges.
