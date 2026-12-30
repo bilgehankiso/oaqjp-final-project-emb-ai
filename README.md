@@ -1,6 +1,7 @@
 # Final Project: Emotion Detector
 
-An AI-powered emotion detection web application built with Flask and IBM Watson NLP library.
+A Python Flask application that sends text to an IBM Watson EmotionPredict HTTP endpoint and returns five
+emotion scores plus the dominant emotion.
 
 ## Overview
 
@@ -15,10 +16,9 @@ Emotion Detector is a Python-based web application that analyzes text input to d
 
 - **Emotion Detection**: Analyzes text and returns emotion scores
 - **Dominant Emotion**: Identifies the most prominent emotion in text
-- **REST API**: JSON-based API for integration
-- **Web Interface**: User-friendly web UI for text analysis
-- **Error Handling**: Comprehensive error handling for invalid inputs
-- **Unit Tests**: Complete test coverage
+- **HTTP endpoint**: `GET /emotionDetector?textToAnalyze=...`
+- **Error Handling**: Empty input is rejected; service/transport failures depend on the external endpoint.
+- **Unit Tests**: Tests cover emotion labels, empty input, response shape, and score ranges.
 - **Code Quality**: Static code analysis with Pylint
 
 ## Project Structure
@@ -28,18 +28,18 @@ emotion-detector/
 ├── EmotionDetection/
 │   ├── __init__.py          # Package initialization
 │   └── emotion_detection.py # Core emotion detection module
-├── server.py               # Flask web server
+├── server.py                 # Flask HTTP endpoint
 ├── test_emotion_detection.py # Unit tests
-├── requirements.txt        # Python dependencies
-└── README.md              # This file
+├── requirements.txt          # Pinned Python dependencies
+└── README.md                 # This file
 ```
 
 ## Installation
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/emotion-detector.git
-cd emotion-detector
+git clone https://github.com/bilgehankiso/oaqjp-final-project-emb-ai.git
+cd oaqjp-final-project-emb-ai
 ```
 
 2. Create a virtual environment:
@@ -55,13 +55,8 @@ pip install -r requirements.txt
 
 ## Configuration
 
-Before running the application, configure your IBM Watson credentials:
-
-1. Sign up for IBM Watson NLP service
-2. Get your API key and instance URL
-3. Update `EmotionDetection/emotion_detection.py` with your credentials:
-   - Replace `YOUR_API_KEY` with your actual API key
-   - Replace `YOUR_INSTANCE_ID` with your instance ID
+The checked-in implementation calls the configured Skills Network Watson endpoint directly with `requests`;
+it does not read an API key or instance ID from configuration. Internet access to that endpoint is required.
 
 ## Usage
 
@@ -71,44 +66,26 @@ Before running the application, configure your IBM Watson credentials:
 python server.py
 ```
 
-The server will start on `http://127.0.0.1:5000`
+The server listens on Flask's default development address, `http://127.0.0.1:5000`.
 
-### Web Interface
+### HTTP Endpoint
 
-- **UI Endpoint**: `http://127.0.0.1:5000/emotionDetectorUI?text=your_text_here`
-- Example: `http://127.0.0.1:5000/emotionDetectorUI?text=I%20love%20this%20so%20much`
+The endpoint uses a query parameter and returns a plain-text summary:
 
-### REST API
-
-- **Endpoint**: `POST /emotionDetector`
-- **Request Body**:
-```json
-{
-  "text": "Your text to analyze"
-}
-```
-
-- **Response**:
-```json
-{
-  "anger": 0.0,
-  "disgust": 0.0,
-  "fear": 0.0,
-  "joy": 0.95,
-  "sadness": 0.0,
-  "dominant_emotion": "joy"
-}
+```bash
+curl --get 'http://127.0.0.1:5000/emotionDetector' \
+  --data-urlencode 'textToAnalyze=I love this so much'
 ```
 
 ## Running Tests
 
-Execute unit tests:
+Run the tests:
 
 ```bash
 python -m pytest test_emotion_detection.py -v
 ```
 
-Or using unittest:
+The test module also uses the standard `unittest` API:
 
 ```bash
 python -m unittest test_emotion_detection -v
@@ -130,29 +107,39 @@ pylint EmotionDetection/ server.py --score=yes
 
 ## Error Handling
 
-The application handles the following error scenarios:
-
-- **Empty/Null Input**: Returns status code 400 with error message
-- **Invalid Requests**: Returns appropriate HTTP status codes
-- **API Failures**: Graceful fallback with error details
+The route returns HTTP 400 when the detector reports empty/invalid input. The detector handles the upstream
+service's 400 response, but network errors and unexpected response formats are not documented as graceful
+fallbacks.
 
 ## API Response Codes
 
-- `200`: Successful emotion detection
-- `400`: Invalid text input (empty/null)
-- `500`: Server error or API failure
+- `200`: A text summary was returned.
+- `400`: The detector returned no dominant emotion for the supplied text.
+- `500`: Flask's default error response if an unhandled exception occurs.
 
-## Requirements
+## Technology Stack
 
-- Python 3.7+
-- Flask 2.3.3+
-- IBM Watson SDK 7.0.0+
-- requests 2.31.0+
-- pylint 2.17.5+
-- pytest 7.4.0+
+- Python; the repository does not pin a Python runtime version.
+- Flask `2.3.3`, requests `2.31.0`, IBM Watson SDK `7.0.0` (declared dependency), pylint `2.17.5`, and
+  pytest `7.4.0`, as pinned in `requirements.txt`.
+- The current detector makes its upstream request with `requests`.
 
+## Architecture and Integrations
 
-## Acknowledgments
+`server.py` reads `textToAnalyze`, calls `EmotionDetection.emotion_detection.emotion_detector`, and formats the
+returned anger, disgust, fear, joy, sadness, and dominant-emotion values as text. The detector makes an
+outbound HTTP request to the hosted Watson NLP endpoint; analysis is not performed locally.
 
-- IBM Watson Team for the NLP library
-- Flask framework for web application development
+## Roadmap and Known Limitations
+
+- The service endpoint is fixed in the Python module and requires network access.
+- Tests call the external detector rather than a local mock, so results and availability can depend on that
+  service.
+- No TODO/FIXME markers were found in the reviewed application code.
+-
+
+## Verification Required
+
+- The Python version is not pinned by a project manifest.
+- The repository has no `LICENSE` file; its license status needs confirmation.
+- Confirm that the hosted Watson endpoint and its data handling are acceptable for submitted text.
