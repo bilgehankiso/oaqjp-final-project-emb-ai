@@ -136,6 +136,7 @@ outbound HTTP request to the hosted Watson NLP endpoint; analysis is not perform
 - Tests call the external detector rather than a local mock, so results and availability can depend on that
   service.
 - No TODO/FIXME markers were found in the reviewed application code.
+-
 
 ## Verification Required
 
